@@ -762,7 +762,7 @@
       const b = e.target.closest('[data-goto]');
       if (!b) return;
       const i = Number(b.dataset.goto);
-      el.hero.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+      scrollToTarget(el.hero);
       setTimeout(() => { goTo(i); el.stage.focus({ preventScroll: true }); }, REDUCED ? 50 : 750);
     });
   }
@@ -874,6 +874,7 @@
       const dir = d > 0 ? 1 : -1;
       if (!horiz && ((dir > 0 && Slider.index === CARS.length - 1) || (dir < 0 && Slider.index === 0))) return;
       e.preventDefault();
+      e.stopPropagation();          // keep Lenis from also scrolling the page
       const now = performance.now();
       if (Slider.animating || now < wheelLock) return;
       wheelLock = now + 1200;
@@ -1214,6 +1215,73 @@
   }
 
   /* =======================================================
+     10b. SMOOTH SCROLL  (Lenis, driven by the GSAP ticker)
+     -------------------------------------------------------
+     • inertial, eased wheel scrolling for the whole page
+     • ScrollTrigger is updated on every Lenis frame, so all
+       reveals / counters stay perfectly in sync
+     • every in-page link, the menu, "Preview" buttons and
+       back-to-top use the same eased scrollToTarget()
+     • touch devices keep native scrolling (feels best on phones)
+     • disabled for prefers-reduced-motion
+     ======================================================= */
+  let lenis = null;
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+
+  function navOffset() {
+    const nav = $('#siteNav');
+    return nav ? nav.offsetHeight - 10 : 0;
+  }
+
+  /** Smoothly scroll to a selector/element (the hero always scrolls to the very top). */
+  function scrollToTarget(target, { immediate = false } = {}) {
+    const node = typeof target === 'string' ? $(target) : target;
+    if (!node) return;
+    const toTop = node.id === 'home' || node.id === 'main';
+    if (lenis) {
+      lenis.scrollTo(toTop ? 0 : node, { offset: toTop ? 0 : -navOffset(), duration: 1.4, easing: easeOutQuart, immediate, force: true });
+      return;
+    }
+    const y = toTop ? 0 : node.getBoundingClientRect().top + window.scrollY - navOffset();
+    window.scrollTo({ top: y, behavior: REDUCED || immediate ? 'auto' : 'smooth' });
+  }
+
+  function initSmoothScroll() {
+    if (!REDUCED && hasGSAP && typeof window.Lenis !== 'undefined') {
+      lenis = new Lenis({
+        duration: 1.15,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),   // expo-out glide
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+        touchMultiplier: 1.4,
+      });
+      if (hasST) lenis.on('scroll', ScrollTrigger.update);
+      gsap.ticker.add((time) => lenis.raf(time * 1000));
+      gsap.ticker.lagSmoothing(0);
+      lenis.stop();                                   // locked until the preloader finishes
+
+      // pause page scrolling while the mobile menu is open
+      const oc = $('#mobileMenu');
+      if (oc) {
+        oc.addEventListener('show.bs.offcanvas', () => lenis.stop());
+        oc.addEventListener('hidden.bs.offcanvas', () => lenis.start());
+      }
+    }
+
+    // every in-page anchor (#models, #notify, #contact, …) uses the eased scroll
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('js-oc-link') || a.classList.contains('skip-link')) return;
+      const href = a.getAttribute('href');
+      if (href.length < 2) return;
+      const target = $(href);
+      if (!target) return;
+      e.preventDefault();
+      scrollToTarget(target);
+    });
+  }
+
+  /* =======================================================
      11. NAV, SCROLL & REVEALS
      ======================================================= */
   function initNav() {
@@ -1226,7 +1294,7 @@
           e.preventDefault();
           const target = $(a.getAttribute('href'));
           oc.addEventListener('hidden.bs.offcanvas', () => {
-            if (target) target.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth' });
+            if (target) scrollToTarget(target);
           }, { once: true });
           inst.hide();
         });
@@ -1254,7 +1322,7 @@
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
 
-    toTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' }));
+    toTop.addEventListener('click', () => scrollToTarget('#home'));
 
     const bar = $('#launchBar');
     const fillProgress = () => {
@@ -1466,6 +1534,7 @@
     if (year) year.textContent = new Date().getFullYear();
 
     initTheme();
+    initSmoothScroll();
     initNav();
     initSlider();
     initSmoke();
@@ -1476,6 +1545,7 @@
     initScroll();
 
     await initPreloader();
+    if (lenis) lenis.start();
     introSlider();
     if (hasST) ScrollTrigger.refresh();
   }

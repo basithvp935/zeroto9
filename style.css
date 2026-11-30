@@ -1152,3 +1152,11 @@ section, [id] { scroll-margin-top: calc(var(--nav-h) - 10px); }
   .btn-submit { width: 100%; justify-content: space-between; }
   .form-note { display: none; }
 }
+
+/* =========================================================
+   25. SMOOTH SCROLL (Lenis)
+   ========================================================= */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }   /* Lenis animates the scroll itself */
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
