@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="en" data-bs-theme="dark" class="is-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+
+  <!-- ===================== SEO ===================== -->
+  <title>zeroto9 — Launching Soon | The Future Is Arriving</title>
+  <meta name="description" content="zeroto9 is launching soon. Engineered for power, designed for presence — be the first to experience our new collection of performance machines. Join the early-access list.">
+  <meta name="keywords" content="zeroto9, supercars, luxury cars, launching soon, performance cars, early access">
+  <meta name="author" content="zeroto9">
+  <meta name="theme-color" content="#9E1428">
+  <link rel="canonical" href="https://zeroto9.example/">
+
+  <!-- ===================== Open Graph / Social ===================== -->
+  <!-- Replace the example domain with your live URL; OG images need an absolute URL in production. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="zeroto9">
+  <meta property="og:title" content="zeroto9 — The Future Is Arriving Soon">
+  <meta property="og:description" content="A new collection of performance machines lands soon. Be the first to drive it.">
+  <meta property="og:url" content="https://zeroto9.example/">
+  <meta property="og:image" content="https://zeroto9.example/assets/og-image.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="zeroto9 — Launching Soon">
+  <meta name="twitter:description" content="Engineered for power. Designed for presence. Be the first to experience it.">
+  <meta name="twitter:image" content="https://zeroto9.example/assets/og-image.png">
+
+  <!-- ===================== Favicon ===================== -->
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+  <link rel="apple-touch-icon" href="assets/favicon.svg">
+
+  <!-- ===================== Fonts ===================== -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Orbitron:wght@500;700;800&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- ===================== Libraries ===================== -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+  <!-- Preload the first hero car so it is ready the moment the curtain opens -->
+  <link rel="preload" as="image" href="assets/cars/ferrari.png">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- Animated theme background (colour driven by --theme / --theme-dark) -->
+  <div class="page-bg" aria-hidden="true"></div>
+  <!-- Cinematic film grain -->
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- Custom cursor (desktop / fine pointers only) -->
+  <div class="cursor-dot" aria-hidden="true"></div>
+  <div class="cursor-ring" aria-hidden="true"><span>Drag</span></div>
+
+  <!-- =========================================================
+       PRELOADER — 3D digital instrument cluster
+       (speedometer + tachometer, start-up needle sweep, curtain wipe)
+       Ticks, labels and arcs are generated in script.js → buildCluster()
+       ========================================================= -->
+  <div class="preloader" id="preloader" role="status" aria-label="Loading zeroto9">
+    <div class="preloader__slats" aria-hidden="true">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+    <div class="preloader__inner">
+      <div class="cluster-stage">
+        <div class="cluster" id="cluster">
+          <svg class="cluster__svg" viewBox="0 0 1000 440" aria-hidden="true">
+            <defs>
+              <linearGradient id="clBezel" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8a8d96"/>
+                <stop offset=".18" stop-color="#2a2c33"/>
+                <stop offset=".6" stop-color="#0b0b0f"/>
+                <stop offset="1" stop-color="#4a4d55"/>
+              </linearGradient>
+              <radialGradient id="clFace" cx=".5" cy=".3" r=".8">
+                <stop offset="0" stop-color="#1f2129"/>
+                <stop offset=".55" stop-color="#0e0f14"/>
+                <stop offset="1" stop-color="#050507"/>
+              </radialGradient>
+              <linearGradient id="clRoad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#16171d" stop-opacity="0"/>
+                <stop offset="1" stop-color="#2a2c35"/>
+              </linearGradient>
+              <linearGradient id="clGlass" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#fff" stop-opacity=".13"/>
+                <stop offset=".34" stop-color="#fff" stop-opacity=".03"/>
+                <stop offset=".35" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="clAmbient" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#ff2d45" stop-opacity="0"/>
+                <stop offset=".5" stop-color="#ff2d45"/>
+                <stop offset="1" stop-color="#ff2d45" stop-opacity="0"/>
+              </linearGradient>
+              <linearGradient id="clSheenGrad" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+                <stop offset=".5" stop-color="#fff" stop-opacity=".09"/>
+                <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+              <radialGradient id="clHorizonGrad">
+                <stop offset="0" stop-color="#ff2d45" stop-opacity=".35"/>
+                <stop offset="1" stop-color="#ff2d45" stop-opacity="0"/>
+              </radialGradient>
+              <!-- userSpaceOnUse: straight lines (needles, light strips) have a zero-size bounding box -->
+              <filter id="clGlow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="640">
+                <feGaussianBlur stdDeviation="4" result="b"/>
+                <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+              </filter>
+              <clipPath id="clClip"><path d="M70 150 L190 52 L810 52 L930 150 L960 300 L880 400 L120 400 L40 300 Z"/></clipPath>
+            </defs>
+
+            <!-- Bezel + display face -->
+            <path class="cl-bezel" d="M70 150 L190 52 L810 52 L930 150 L960 300 L880 400 L120 400 L40 300 Z"/>
+            <path class="cl-face" d="M70 150 L190 52 L810 52 L930 150 L960 300 L880 400 L120 400 L40 300 Z"/>
+
+            <g clip-path="url(#clClip)">
+              <!-- perspective road in the centre display -->
+              <ellipse class="cl-horizon" cx="500" cy="150" rx="140" ry="30"/>
+              <path class="cl-road" d="M380 400 L486 150 L514 150 L620 400 Z"/>
+              <line class="cl-road-edge" x1="486" y1="150" x2="380" y2="400"/>
+              <line class="cl-road-edge" x1="514" y1="150" x2="620" y2="400"/>
+              <line class="cl-lane" id="clLane" x1="500" y1="158" x2="500" y2="400"/>
+              <path class="cl-chevron" d="M500 300 L484 334 L500 325 L516 334 Z"/>
+              <!-- red ambient light strips -->
+              <path class="cl-ambient" id="clAmbient1" d="M140 366 L470 366"/>
+              <path class="cl-ambient" id="clAmbient2" d="M530 366 L860 366"/>
+              <!-- moving glass sheen -->
+              <g id="clSheen"><rect class="cl-sheen" x="-260" y="0" width="220" height="440" transform="skewX(-18)"/></g>
+            </g>
+
+            <!-- LEFT · speedometer -->
+            <path class="cl-ring" id="speedRing"/>
+            <path class="cl-track" id="speedTrack"/>
+            <path class="cl-fill" id="speedFill" pathLength="100"/>
+            <g id="speedTicks"></g>
+            <g class="cl-needle" id="speedNeedle"><line x1="250" y1="109" x2="250" y2="69"/></g>
+            <text class="cl-big" id="speedValue" x="250" y="232">0</text>
+            <text class="cl-unit" x="250" y="262">km/h</text>
+
+            <!-- RIGHT · tachometer -->
+            <path class="cl-ring" id="tachRing"/>
+            <path class="cl-track" id="tachTrack"/>
+            <path class="cl-redline" id="tachRed"/>
+            <path class="cl-fill" id="tachFill" pathLength="100"/>
+            <g id="tachTicks"></g>
+            <g class="cl-needle" id="tachNeedle"><line x1="750" y1="109" x2="750" y2="69"/></g>
+            <text class="cl-mode" id="modeValue" x="750" y="186">Comfort</text>
+            <text class="cl-gear" id="gearValue" x="750" y="248">P</text>
+            <text class="cl-unit" x="750" y="276">rpm × 1000</text>
+
+            <!-- centre + status bar -->
+            <text class="cl-brand" x="500" y="104">zeroto9</text>
+            <line class="cl-sep" x1="150" y1="352" x2="850" y2="352"/>
+            <text class="cl-status" x="160" y="386">Range 714 km</text>
+            <text class="cl-status" id="clClock" x="300" y="386">00:00</text>
+            <text class="cl-status cl-status--c" x="500" y="386"><tspan id="clStatus">Ignition</tspan> · <tspan id="loadPct">0</tspan>%</text>
+            <text class="cl-status cl-status--r" x="700" y="386">+21.5°C</text>
+            <text class="cl-status cl-status--r" x="840" y="386">2027</text>
+
+            <!-- glass reflection on top of everything -->
+            <path class="cl-glass" d="M70 150 L190 52 L810 52 L930 150 L960 300 L880 400 L120 400 L40 300 Z"/>
+          </svg>
+        </div>
+      </div>
+      <p class="preloader__brand">zeroto9</p>
+      <p class="preloader__label">Ignition sequence</p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       NAVBAR
+       ========================================================= -->
+  <header class="site-nav" id="siteNav">
+    <div class="wrap">
+      <a href="#home" class="brand" aria-label="zeroto9, back to top">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M8.6 23.4 A10.5 10.5 0 1 1 23.4 23.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M16 16 L22.5 9.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
+        </svg>
+        <span class="brand__text">zeroto<b>9</b></span>
+      </a>
+
+      <nav class="d-none d-lg-block" aria-label="Primary">
+        <ul class="nav-links">
+          <li><a href="#home" data-nav="home" class="is-active">Home</a></li>
+          <li><a href="#models" data-nav="models">Models</a></li>
+          <li><a href="#contact" data-nav="contact">Contact</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <a href="#notify" class="btn-pill btn-white d-none d-sm-inline-flex" data-magnetic>
+          Notify Me <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+        </a>
+        <button class="icon-btn d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileMenu" aria-controls="mobileMenu" aria-label="Open menu">
+          <i class="bi bi-list" aria-hidden="true"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Off-canvas menu (mobile / tablet) -->
+  <div class="offcanvas offcanvas-end offcanvas-nav" tabindex="-1" id="mobileMenu" aria-labelledby="mobileMenuLabel">
+    <div class="offcanvas-header">
+      <p class="offcanvas-title side-label m-0" id="mobileMenuLabel">Menu</p>
+      <button type="button" class="icon-btn" data-bs-dismiss="offcanvas" aria-label="Close menu"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+    </div>
+    <div class="offcanvas-body d-flex flex-column">
+      <ul class="nav-big">
+        <li><a href="#home" class="js-oc-link"><span>01</span>Home</a></li>
+        <li><a href="#models" class="js-oc-link"><span>02</span>Models</a></li>
+        <li><a href="#notify" class="js-oc-link"><span>03</span>Early Access</a></li>
+        <li><a href="#contact" class="js-oc-link"><span>04</span>Contact</a></li>
+      </ul>
+      <a href="#notify" class="btn-pill btn-white js-oc-link align-self-start mt-4">
+        Notify Me <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+      </a>
+      <ul class="socials mt-auto pt-4" aria-label="Social media">
+        <li><a class="social-link" href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+        <li><a class="social-link" href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a></li>
+        <li><a class="social-link" href="https://wa.me/15550142027" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a></li>
+        <li><a class="social-link" href="https://x.com/" target="_blank" rel="noopener" aria-label="X (Twitter)"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></li>
+      </ul>
+    </div>
+  </div>
+
+  <main id="main">
+    <!-- =========================================================
+         HERO + CAR SLIDER
+         ========================================================= -->
+    <section id="home" class="hero" aria-labelledby="heroTitle">
+
+      <!-- Burnout smoke system: soft smoke (blurred) + sharp FX (debris, skid marks, tyre glow) -->
+      <div class="smoke-layer" aria-hidden="true">
+        <canvas id="smokeCanvas" class="smoke-canvas"></canvas>
+        <canvas id="fxCanvas" class="fx-canvas"></canvas>
+      </div>
+
+      <div class="hero__grid wrap">
+
+        <!-- LEFT · headline -->
+        <div class="hero__intro">
+          <h1 id="heroTitle" class="hero__title">
+            <span class="line"><span>The future is</span></span>
+            <span class="line"><span>arriving <em>soon</em></span></span>
+          </h1>
+          <p class="hero__lead">Engineered for power. Designed for presence. Be the first to experience it.</p>
+        </div>
+
+        <!-- CENTRE · giant word + car (the slider) -->
+        <div class="hero__stage" id="carStage" role="region" aria-roledescription="carousel" aria-label="Upcoming models. Use the left and right arrow keys to browse." tabindex="0">
+          <div class="stage__visual">
+            <!-- studio key light behind the car -->
+            <div class="stage__spot" aria-hidden="true"></div>
+            <div class="giant-word-wrap" aria-hidden="true">
+              <p class="giant-word" id="giantWord">LEGEND</p>
+            </div>
+
+            <div class="car">
+              <!-- glossy studio floor: light pool + horizon line (stays put while cars change) -->
+              <span class="car__floor" aria-hidden="true"></span>
+              <div class="car__drag">
+                <div class="car__body">
+                  <span class="car__shadow" aria-hidden="true"></span>
+                  <span class="car__contact" aria-hidden="true"></span>
+                  <div class="car__float">
+                    <!-- Car images are driven by the CARS array in script.js.
+                         To swap a car, replace the PNG in assets/cars/ (transparent background, nose facing LEFT). -->
+                    <img id="carImg" class="car__img" src="assets/cars/ferrari.png"
+                         alt="Silver Ferrari LaFerrari hypercar, front three-quarter view"
+                         width="539" height="174" draggable="false" fetchpriority="high">
+                    <!-- mirrored copy = glossy floor reflection -->
+                    <img id="carReflect" class="car__reflect" src="assets/cars/ferrari.png" alt="" aria-hidden="true" draggable="false">
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="car__meta">
+            <p class="car__name" aria-live="polite">
+              <strong id="carBrand">Ferrari</strong> <span id="carModel">LaFerrari</span> — <span id="carYear">2027</span>
+            </p>
+            <ul class="specs" aria-label="Key specifications">
+              <li class="spec">
+                <span class="spec__ico"><i class="bi bi-lightning-charge-fill" aria-hidden="true"></i></span>
+                <span><strong><span data-spec="hp">963</span> HP</strong><small>Horsepower</small></span>
+              </li>
+              <li class="spec">
+                <span class="spec__ico"><i class="bi bi-stopwatch-fill" aria-hidden="true"></i></span>
+                <span><strong><span data-spec="accel">2.4</span>s</strong><small>0–100 km/h</small></span>
+              </li>
+              <li class="spec">
+                <span class="spec__ico"><i class="bi bi-speedometer2" aria-hidden="true"></i></span>
+                <span><strong><span data-spec="top">350</span> km/h</strong><small>Top speed</small></span>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- RIGHT · colour + model selector -->
+        <aside class="hero__side" aria-label="Customise">
+          <div class="side-group">
+            <p class="side-label" id="colourLabel"><span class="d-none d-lg-inline">Choose your </span>colour</p>
+            <ul class="swatches" id="swatchList" aria-labelledby="colourLabel"></ul>
+            <p class="swatch-name" id="swatchName" aria-live="polite"></p>
+          </div>
+          <div class="side-group">
+            <p class="side-label" id="modelLabel"><span class="d-none d-lg-inline">Choose your </span>model</p>
+            <ul class="model-list" id="modelList" aria-labelledby="modelLabel"></ul>
+          </div>
+          <div class="side-group">
+            <div class="slide-status">
+              <button class="icon-btn icon-btn--sm" id="autoplayToggle" type="button" aria-pressed="true" aria-label="Pause autoplay">
+                <i class="bi bi-pause-fill" aria-hidden="true"></i>
+              </button>
+              <p class="slide-count" id="slideCount">
+                <span class="visually-hidden">Model </span><span id="slideCurrent">01</span>
+                <span class="total"><span aria-hidden="true">/</span><span class="visually-hidden">of</span> <span id="slideTotal">04</span></span>
+              </p>
+            </div>
+            <div class="slide-progress" aria-hidden="true"><span id="slideProgress"></span></div>
+          </div>
+        </aside>
+
+        <!-- LEFT (bottom) · countdown -->
+        <div class="hero__count">
+          <p class="side-label">Launching in</p>
+          <div class="countdown" id="countdown" role="timer" aria-live="off" aria-describedby="launchDateText">
+            <div class="cd-unit">
+              <div class="cd-card"><span class="cd-num" data-unit="days">00</span></div>
+              <span class="cd-text">Days</span>
+            </div>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-unit">
+              <div class="cd-card"><span class="cd-num" data-unit="hours">00</span></div>
+              <span class="cd-text">Hours</span>
+            </div>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-unit">
+              <div class="cd-card"><span class="cd-num" data-unit="minutes">00</span></div>
+              <span class="cd-text">Minutes</span>
+            </div>
+            <span class="cd-sep" aria-hidden="true">:</span>
+            <div class="cd-unit">
+              <div class="cd-card"><span class="cd-num" data-unit="seconds">00</span></div>
+              <span class="cd-text">Seconds</span>
+            </div>
+          </div>
+          <p class="launch-date" id="launchDateText">World reveal · <span id="launchDateValue">—</span></p>
+        </div>
+      </div>
+
+      <!-- Front fog layer: low-lying haze drawn IN FRONT of the car (rolls over the tyres) -->
+      <canvas id="fogFront" class="fog-front" aria-hidden="true"></canvas>
+
+      <!-- BOTTOM BAR -->
+      <div class="hero__bottom wrap">
+        <ul class="socials" aria-label="Social media">
+          <!-- Replace with your real profile URLs -->
+          <li><a class="social-link" href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+          <li><a class="social-link" href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a></li>
+          <li><a class="social-link" href="https://wa.me/15550142027" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a></li>
+          <li><a class="social-link" href="https://www.behance.net/" target="_blank" rel="noopener" aria-label="Behance"><i class="bi bi-behance" aria-hidden="true"></i></a></li>
+          <li><a class="social-link" href="https://x.com/" target="_blank" rel="noopener" aria-label="X (Twitter)"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></li>
+        </ul>
+
+        <div class="swipe-hint">
+          <button class="icon-btn arrow-btn arrow-btn--prev" id="prevBtn" type="button" aria-label="Previous model" aria-controls="carStage">
+            <i class="bi bi-arrow-left" aria-hidden="true"></i>
+          </button>
+          <span class="swipe-hint__text">Swipe to explore</span>
+          <button class="icon-btn arrow-btn arrow-btn--next" id="nextBtn" type="button" aria-label="Next model" aria-controls="carStage">
+            <i class="bi bi-arrow-right" aria-hidden="true"></i>
+          </button>
+        </div>
+
+        <div class="hero__bottom-end">
+          <a href="#models" class="btn-pill btn-white" data-magnetic>
+            View All Models <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         MODELS / LINEUP (cards generated from the CARS array)
+         ========================================================= -->
+    <section id="models" class="section lineup" aria-labelledby="modelsTitle">
+      <div class="wrap">
+        <div class="section-head" data-reveal>
+          <p class="section-kicker"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> The 2027 collection</p>
+          <h2 class="section-title" id="modelsTitle">The lineup</h2>
+          <p class="section-lead">Four machines, one obsession. Tap any model to preview it on the launch stage.</p>
+        </div>
+        <div class="row g-4" id="lineupGrid"></div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         NOTIFY ME / EARLY ACCESS
+         ========================================================= -->
+    <section id="notify" class="section" aria-labelledby="notifyTitle">
+      <div class="wrap">
+        <div class="notify-card glass" data-reveal>
+          <span class="notify-card__glow" aria-hidden="true"></span>
+          <p class="section-kicker justify-content-center"><i class="bi bi-flag-fill" aria-hidden="true"></i> Early access</p>
+          <h2 class="section-title" id="notifyTitle">Be the first<br>to drive it</h2>
+          <p class="section-lead mx-auto">Private previews, launch-day allocations and test-drive invitations, sent straight to your inbox before anyone else.</p>
+
+          <form class="notify-form" id="notifyForm" novalidate>
+            <label for="notifyEmail" class="visually-hidden">Email address</label>
+            <i class="bi bi-envelope notify-form__ico" aria-hidden="true"></i>
+            <input type="email" id="notifyEmail" name="email" placeholder="Enter your email address" autocomplete="email" required aria-describedby="notifyMsg">
+            <button type="submit" class="btn-pill btn-white" aria-label="Notify me">
+              <span class="btn-label">Notify Me</span>
+              <span class="btn-ico"><i class="bi bi-arrow-right" aria-hidden="true"></i></span>
+            </button>
+          </form>
+          <p class="form-msg" id="notifyMsg" role="status" aria-live="polite"></p>
+
+          <div class="waitlist">
+            <p class="waitlist__text">
+              <span class="avatars" aria-hidden="true"><span>JM</span><span>AK</span><span>RS</span><span><i class="bi bi-plus"></i></span></span>
+              <span>Join <strong><span id="waitlistCount">12,480</span>+</strong> car enthusiasts already waiting.</span>
+            </p>
+            <div class="launch-progress-wrap">
+              <div class="launch-progress__head">
+                <span id="launchProgressLabel">Launch progress</span>
+                <span><span id="progressPct">78</span>%</span>
+              </div>
+              <div class="launch-progress" role="progressbar" aria-labelledby="launchProgressLabel" aria-valuemin="0" aria-valuemax="100" aria-valuenow="78">
+                <div class="launch-progress__bar" id="launchBar"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         CONTACT
+         ========================================================= -->
+    <section id="contact" class="section contact" aria-labelledby="contactTitle">
+      <span class="contact__bgword" aria-hidden="true">Let's talk</span>
+      <div class="wrap">
+        <div class="contact-panel glass" data-reveal>
+          <!-- LEFT · concierge info -->
+          <div class="contact-info">
+            <p class="section-kicker"><i class="bi bi-chat-dots-fill" aria-hidden="true"></i> Contact</p>
+            <h2 class="section-title" id="contactTitle">Let's talk</h2>
+            <p class="section-lead">Private viewing or test-drive request? Our concierge replies personally.</p>
+
+            <!-- Replace these placeholder contact details with your own -->
+            <ul class="contact-list">
+              <li><a href="tel:+15550142027">
+                <span class="info-card__ico"><i class="bi bi-telephone-fill" aria-hidden="true"></i></span>
+                <span class="contact-list__text"><small>Phone</small><span class="contact-list__value">+1 (555) 014-2027</span></span>
+                <i class="bi bi-arrow-up-right contact-list__arrow" aria-hidden="true"></i>
+              </a></li>
+              <li><a href="mailto:hello@zeroto9.example">
+                <span class="info-card__ico"><i class="bi bi-envelope-fill" aria-hidden="true"></i></span>
+                <span class="contact-list__text"><small>Email</small><span class="contact-list__value">hello@zeroto9.example</span></span>
+                <i class="bi bi-arrow-up-right contact-list__arrow" aria-hidden="true"></i>
+              </a></li>
+              <li><a href="https://wa.me/15550142027" target="_blank" rel="noopener">
+                <span class="info-card__ico"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+                <span class="contact-list__text"><small>WhatsApp</small><span class="contact-list__value">Chat with concierge</span></span>
+                <i class="bi bi-arrow-up-right contact-list__arrow" aria-hidden="true"></i>
+              </a></li>
+              <li><a href="https://maps.google.com/?q=Avenue+Princesse+Grace+Monaco" target="_blank" rel="noopener">
+                <span class="info-card__ico"><i class="bi bi-geo-alt-fill" aria-hidden="true"></i></span>
+                <span class="contact-list__text"><small>Showroom</small><span class="contact-list__value">Avenue Princesse Grace, Monaco</span></span>
+                <i class="bi bi-arrow-up-right contact-list__arrow" aria-hidden="true"></i>
+              </a></li>
+            </ul>
+
+            <p class="hours-strip"><i class="bi bi-clock" aria-hidden="true"></i> Mon–Fri 09:00–19:00 · Sat 10:00–17:00</p>
+          </div>
+
+          <!-- RIGHT · form -->
+          <div class="contact-form-col">
+            <div class="glass-form">
+              <form id="contactForm" novalidate>
+                <h3 class="form-title">Send us a message</h3>
+                <div class="row g-3">
+                  <div class="col-6">
+                    <div class="form-floating">
+                      <input type="text" class="form-control" id="cName" name="name" placeholder=" " autocomplete="name" required aria-describedby="cName-error">
+                      <label for="cName">Full name</label>
+                      <div class="invalid-feedback" id="cName-error"></div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-floating">
+                      <input type="email" class="form-control" id="cEmail" name="email" placeholder=" " autocomplete="email" required aria-describedby="cEmail-error">
+                      <label for="cEmail">Email address</label>
+                      <div class="invalid-feedback" id="cEmail-error"></div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-floating">
+                      <input type="tel" class="form-control" id="cPhone" name="phone" placeholder=" " autocomplete="tel" aria-describedby="cPhone-error">
+                      <label for="cPhone">Phone (optional)</label>
+                      <div class="invalid-feedback" id="cPhone-error"></div>
+                    </div>
+                  </div>
+                  <div class="col-6">
+                    <div class="form-floating">
+                      <select class="form-select" id="cModel" name="model" required aria-describedby="cModel-error">
+                        <option value="" selected>Select a model</option>
+                        <!-- options are generated from the CARS array in script.js -->
+                      </select>
+                      <label for="cModel">Interested model</label>
+                      <div class="invalid-feedback" id="cModel-error"></div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <div class="form-floating">
+                      <textarea class="form-control" id="cMessage" name="message" placeholder=" " required aria-describedby="cMessage-error"></textarea>
+                      <label for="cMessage">Your message</label>
+                      <div class="invalid-feedback" id="cMessage-error"></div>
+                    </div>
+                  </div>
+                  <div class="col-12">
+                    <button type="submit" class="btn-pill btn-white btn-submit" id="contactSubmit">
+                      <span class="btn-label">Send Message</span>
+                      <span class="btn-ico">
+                        <i class="bi bi-send-fill" aria-hidden="true"></i>
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
+                      </span>
+                    </button>
+                    <p class="form-note"><i class="bi bi-shield-lock" aria-hidden="true"></i> We never share your details.</p>
+                  </div>
+                </div>
+              </form>
+
+              <!-- Success state -->
+              <div class="form-success" id="contactSuccess" hidden>
+                <svg class="checkmark" viewBox="0 0 72 72" aria-hidden="true">
+                  <circle cx="36" cy="36" r="32"/>
+                  <path d="M22 37l10 10 19-21"/>
+                </svg>
+                <h3 class="form-title" id="successTitle" tabindex="-1">Message sent!</h3>
+                <p class="section-lead mx-auto" id="successText">Thanks, our concierge team will be in touch within 24 hours.</p>
+                <button type="button" class="btn-pill btn-glass" id="contactReset">
+                  Send another <span class="btn-ico"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i></span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       FOOTER
+       ========================================================= -->
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <a href="#home" class="brand brand--sm" aria-label="zeroto9, back to top">
+        <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M8.6 23.4 A10.5 10.5 0 1 1 23.4 23.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M16 16 L22.5 9.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="16" cy="16" r="2.6" fill="currentColor"/>
+        </svg>
+        <span class="brand__text">zeroto<b>9</b></span>
+      </a>
+      <p class="footer-copy">© <span id="year">2026</span> zeroto9. All rights reserved.</p>
+      <ul class="socials" aria-label="Social media">
+        <li><a class="social-link" href="https://instagram.com/" target="_blank" rel="noopener" aria-label="Instagram"><i class="bi bi-instagram" aria-hidden="true"></i></a></li>
+        <li><a class="social-link" href="https://facebook.com/" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook" aria-hidden="true"></i></a></li>
+        <li><a class="social-link" href="https://wa.me/15550142027" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp" aria-hidden="true"></i></a></li>
+        <li><a class="social-link" href="https://x.com/" target="_blank" rel="noopener" aria-label="X (Twitter)"><i class="bi bi-twitter-x" aria-hidden="true"></i></a></li>
+      </ul>
+    </div>
+  </footer>
+
+  <!-- Back to top with scroll-progress ring -->
+  <button class="to-top" id="toTop" type="button" aria-label="Back to top">
+    <svg viewBox="0 0 56 56" aria-hidden="true">
+      <circle class="ring-bg" cx="28" cy="28" r="25"/>
+      <circle class="ring" id="toTopRing" cx="28" cy="28" r="25"/>
+    </svg>
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+  </button>
+
+  <!-- Toast -->
+  <div class="toast-container position-fixed bottom-0 start-50 translate-middle-x p-3">
+    <div id="vmToast" class="toast toast-vm" role="status" aria-live="polite" aria-atomic="true">
+      <div class="toast-vm__inner">
+        <span class="toast-vm__ico"><i class="bi bi-flag-fill" aria-hidden="true"></i></span>
+        <div>
+          <strong id="toastTitle" class="d-block"></strong>
+          <small id="toastBody"></small>
+        </div>
+        <button type="button" class="btn-close ms-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti layer -->
+  <div class="confetti-layer" id="confetti" aria-hidden="true"></div>
+
+  <!-- ===================== Scripts ===================== -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
