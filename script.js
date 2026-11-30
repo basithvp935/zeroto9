@@ -214,7 +214,13 @@
         }
       }
       x.putImageData(img, 0, 0);
-      return c;
+      // pre-blur once here (cheap) instead of a CSS blur on full-screen canvases (expensive every frame)
+      const soft = document.createElement('canvas');
+      soft.width = soft.height = S;
+      const sx = soft.getContext('2d');
+      sx.filter = 'blur(3px)';
+      sx.drawImage(c, 0, 0);
+      return soft;
     }
 
     function spawn(x, y, o = {}) {
@@ -303,7 +309,7 @@
     function resize() {
       if (!layer) return;
       W = layer.clientWidth; H = layer.clientHeight;
-      DPR = Math.min(window.devicePixelRatio || 1, IS_MOBILE ? 1 : 1.5);
+      DPR = 1;   // smoke is soft — 1× keeps fill-rate low for a steady 60 fps
       [sc, fc, ffc].forEach((c) => { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
       updateGround();
     }
@@ -614,13 +620,6 @@
     if (el.reflect) el.reflect.src = car.image;
   }
 
-  function screenShake() {
-    if (!hasGSAP || REDUCED) return;
-    gsap.timeline()
-      .to(el.hero, { x: 'random(-4, 4)', y: 'random(-3, 3)', duration: 0.03, repeat: 9, repeatRefresh: true, ease: 'none' })
-      .to(el.hero, { x: 0, y: 0, duration: 0.05 });
-  }
-
   /* ---- Autoplay ---- */
   function stopAutoplay() {
     if (Slider.timer) { Slider.timer.kill(); Slider.timer = null; }
@@ -682,16 +681,16 @@
       const tl = gsap.timeline({ onComplete: resolve });
 
       // 1 — engine rev: body shake + rear squat
-      tl.add(() => { Smoke.burnout(el.img, from); screenShake(); }, 0)
-        .to(el.body, { x: 'random(-3, 3)', y: 'random(-1.5, 1.5)', duration: 0.04, repeat: 7, repeatRefresh: true, ease: 'none' }, 0)
-        .to(el.img, { rotation: 0.8, transformOrigin: '90% 100%', duration: 0.3, ease: 'power2.out' }, 0)
+      tl.add(() => Smoke.burnout(el.img, from), 0)
+        .to(el.body, { x: 'random(-1.5, 1.5)', duration: 0.05, repeat: 5, repeatRefresh: true, ease: 'sine.inOut' }, 0)
+        .to(el.img, { rotation: 0.6, transformOrigin: '90% 100%', duration: 0.3, ease: 'sine.out' }, 0)
 
       // 2 — launch: skid marks + drive out left with motion blur
         .add(() => Smoke.skids(el.img, from), 0.3)
-        .to(el.body, { x: outX, y: 0, skewX: 12, filter: 'blur(12px)', duration: 0.55, ease: 'power3.in' }, 0.32)
-        .to(el.img, { rotation: 0, duration: 0.4 }, 0.32)
-        .to(el.titleLines, { yPercent: -105, duration: 0.35, stagger: 0.05, ease: 'power3.in' }, 0.2)
-        .to(copy, { y: -12, opacity: 0, duration: 0.3, stagger: 0.04, ease: 'power2.in' }, 0.2)
+        .to(el.body, { x: outX, y: 0, skewX: 6, filter: 'blur(6px)', duration: 0.6, ease: 'power2.in', force3D: true }, 0.3)
+        .to(el.img, { rotation: 0, duration: 0.45, ease: 'sine.inOut' }, 0.3)
+        .to(el.titleLines, { yPercent: -105, duration: 0.4, stagger: 0.05, ease: 'power2.in' }, 0.2)
+        .to(copy, { y: -10, opacity: 0, duration: 0.35, stagger: 0.04, ease: 'power1.in' }, 0.2)
 
       // 3 + 4 — theme morph & giant word swap
         .add(() => {
@@ -703,18 +702,18 @@
       // 5 — new car drives in from the right and brakes (back.out bounce + nose dive)
         .add(() => {
           setCarImage(to);
-          gsap.set(el.body, { x: inX, skewX: 12, filter: 'blur(12px)' });
-        }, 0.88)
-        .to(el.body, { x: 0, duration: 0.6, ease: 'back.out(1.15)' }, 0.9)
-        .to(el.body, { skewX: 0, filter: 'blur(0px)', duration: 0.45, ease: 'power2.out' }, 1.02)
-        .add(() => Smoke.brake(el.img, to), 1.18)
-        .to(el.img, { rotation: -1.8, transformOrigin: '50% 100%', duration: 0.16, ease: 'power2.out' }, 1.18)
-        .to(el.img, { rotation: 0, duration: 0.75, ease: 'elastic.out(1, 0.4)' }, 1.34)
+          gsap.set(el.body, { x: inX, skewX: 6, filter: 'blur(6px)' });
+        }, 0.9)
+        .to(el.body, { x: 0, duration: 0.85, ease: 'expo.out', force3D: true }, 0.92)
+        .to(el.body, { skewX: 0, filter: 'blur(0px)', duration: 0.6, ease: 'power2.out', clearProps: 'filter' }, 0.98)
+        .add(() => Smoke.brake(el.img, to), 1.2)
+        .to(el.img, { rotation: -0.9, transformOrigin: '50% 100%', duration: 0.25, ease: 'sine.out' }, 1.15)
+        .to(el.img, { rotation: 0, duration: 0.7, ease: 'sine.inOut' }, 1.4)
 
       // 6 — copy & specs
         .add(() => { updateInfo(to, i); countSpecs(to); }, 0.95)
-        .fromTo(el.titleLines, { yPercent: 105 }, { yPercent: 0, duration: 0.6, stagger: 0.07, ease: 'power4.out' }, 1.0)
-        .fromTo(copy, { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.55, stagger: 0.07, ease: 'power3.out' }, 1.05);
+        .fromTo(el.titleLines, { yPercent: 105 }, { yPercent: 0, duration: 0.75, stagger: 0.07, ease: 'expo.out' }, 1.0)
+        .fromTo(copy, { y: 12, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.07, ease: 'power3.out' }, 1.05);
     });
   }
 
@@ -723,11 +722,10 @@
     if (!Slider.ready || Slider.animating || !hasGSAP || REDUCED) return;
     const car = CARS[Slider.index];
     Smoke.burnout(el.img, car);
-    screenShake();
     gsap.timeline()
-      .to(el.body, { x: 'random(-3, 3)', duration: 0.04, repeat: 11, repeatRefresh: true, ease: 'none' })
-      .to(el.body, { x: 0, duration: 0.1 });
-    gsap.fromTo(el.img, { rotation: 0 }, { rotation: 0.8, transformOrigin: '90% 100%', duration: 0.22, yoyo: true, repeat: 1 });
+      .to(el.body, { x: 'random(-1.5, 1.5)', duration: 0.05, repeat: 9, repeatRefresh: true, ease: 'sine.inOut' })
+      .to(el.body, { x: 0, duration: 0.2, ease: 'sine.out' });
+    gsap.fromTo(el.img, { rotation: 0 }, { rotation: 0.6, transformOrigin: '90% 100%', duration: 0.3, yoyo: true, repeat: 1, ease: 'sine.inOut' });
   }
 
   function renderModelButtons() {
@@ -923,7 +921,7 @@
     const car = CARS[Slider.index];
     Slider.animating = true;
     const inX = window.innerWidth - el.body.getBoundingClientRect().left + 160;
-    gsap.set(el.body, { x: inX, skewX: 12, filter: 'blur(12px)' });
+    gsap.set(el.body, { x: inX, skewX: 6, filter: 'blur(6px)' });
     gsap.set(el.word.children, { yPercent: 105, opacity: 0 });
 
     gsap.timeline({ onComplete: done })
@@ -931,11 +929,11 @@
       .from(el.titleLines, { yPercent: 110, duration: 0.9, stagger: 0.1, ease: 'power4.out' }, 0.1)
       .from(el.lead, { y: 24, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.3)
       .to(el.word.children, { yPercent: 0, opacity: 1, duration: 0.8, stagger: 0.06, ease: 'power4.out' }, 0.25)
-      .to(el.body, { x: 0, duration: 0.9, ease: 'back.out(1.1)' }, 0.55)
-      .to(el.body, { skewX: 0, filter: 'blur(0px)', duration: 0.6, ease: 'power2.out' }, 0.75)
+      .to(el.body, { x: 0, duration: 1.1, ease: 'expo.out', force3D: true }, 0.55)
+      .to(el.body, { skewX: 0, filter: 'blur(0px)', duration: 0.7, ease: 'power2.out', clearProps: 'filter' }, 0.65)
       .add(() => Smoke.brake(el.img, car), 1.2)
-      .to(el.img, { rotation: -1.8, transformOrigin: '50% 100%', duration: 0.16, ease: 'power2.out' }, 1.2)
-      .to(el.img, { rotation: 0, duration: 0.8, ease: 'elastic.out(1, 0.4)' }, 1.36)
+      .to(el.img, { rotation: -0.9, transformOrigin: '50% 100%', duration: 0.25, ease: 'sine.out' }, 1.15)
+      .to(el.img, { rotation: 0, duration: 0.7, ease: 'sine.inOut' }, 1.4)
       .add(() => countSpecs(car), 0.9)
       .from(el.meta, { y: 20, opacity: 0, duration: 0.6, ease: 'power3.out' }, 0.9)
       .from(['.hero__side .side-group', '.hero__count'], { y: 30, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 0.5)
