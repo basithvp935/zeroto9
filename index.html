@@ -187,7 +187,6 @@
       <nav class="d-none d-lg-block" aria-label="Primary">
         <ul class="nav-links">
           <li><a href="#home" data-nav="home" class="is-active">Home</a></li>
-          <li><a href="#models" data-nav="models">Models</a></li>
           <li><a href="#contact" data-nav="contact">Contact</a></li>
         </ul>
       </nav>
@@ -212,9 +211,8 @@
     <div class="offcanvas-body d-flex flex-column" data-lenis-prevent>
       <ul class="nav-big">
         <li><a href="#home" class="js-oc-link"><span>01</span>Home</a></li>
-        <li><a href="#models" class="js-oc-link"><span>02</span>Models</a></li>
-        <li><a href="#notify" class="js-oc-link"><span>03</span>Early Access</a></li>
-        <li><a href="#contact" class="js-oc-link"><span>04</span>Contact</a></li>
+        <li><a href="#notify" class="js-oc-link"><span>02</span>Early Access</a></li>
+        <li><a href="#contact" class="js-oc-link"><span>03</span>Contact</a></li>
       </ul>
       <a href="#notify" class="btn-pill btn-white js-oc-link align-self-start mt-4">
         Notify Me <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
@@ -245,10 +243,10 @@
         <!-- LEFT · headline -->
         <div class="hero__intro">
           <h1 id="heroTitle" class="hero__title">
-            <span class="line"><span>The future is</span></span>
-            <span class="line"><span>arriving <em>soon</em></span></span>
+            <span class="line"><span>Your next drive</span></span>
+            <span class="line"><span>starts <em>here.</em></span></span>
           </h1>
-          <p class="hero__lead">Engineered for power. Designed for presence. Be the first to experience it.</p>
+          <p class="hero__lead">A smarter way to buy and sell pre-owned cars.</p>
         </div>
 
         <!-- CENTRE · giant word + car (the slider) -->
@@ -381,23 +379,150 @@
 
         <div class="hero__bottom-end">
           <a href="#models" class="btn-pill btn-white" data-magnetic>
-            View All Models <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            Explore Categories <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
           </a>
         </div>
       </div>
     </section>
 
     <!-- =========================================================
-         MODELS / LINEUP (cards generated from the CARS array)
+         WHY CHOOSE US
          ========================================================= -->
-    <section id="models" class="section lineup" aria-labelledby="modelsTitle">
+    <section id="why" class="section why" aria-labelledby="whyTitle">
+      <span class="why__bgword" aria-hidden="true">zeroto9</span>
       <div class="wrap">
-        <div class="section-head" data-reveal>
-          <p class="section-kicker"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> The 2027 collection</p>
-          <h2 class="section-title" id="modelsTitle">The lineup</h2>
-          <p class="section-lead">Four machines, one obsession. Tap any model to preview it on the launch stage.</p>
+        <!-- header row: title left, intro + CTA right -->
+        <div class="why__head" data-reveal>
+          <div class="why__head-main">
+            <p class="section-kicker"><i class="bi bi-patch-check-fill" aria-hidden="true"></i> Why choose us?</p>
+            <h2 class="section-title why__title" id="whyTitle">More than just a <span class="is-outline">car marketplace.</span></h2>
+          </div>
+          <div class="why__head-side">
+            <p class="section-lead">A better car-buying and selling experience starts with a better platform.</p>
+            <a href="#models" class="btn-pill btn-white why__cta" data-magnetic>
+              Explore categories <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
+            </a>
+          </div>
         </div>
-        <div class="row g-4" id="lineupGrid"></div>
+
+        <!-- journey rail: fills with light as you scroll, lighting each step -->
+        <div class="why__rail" aria-hidden="true">
+          <span class="why__rail-fill" id="whyRailFill"></span>
+          <span class="why__node"></span><span class="why__node"></span><span class="why__node"></span><span class="why__node"></span>
+        </div>
+
+        <div class="why__cards-wrap">
+          <div class="why__cards" id="whyCards">
+            <article class="why-card" data-reveal>
+              <span class="why-card__num" aria-hidden="true">01</span>
+              <span class="why-card__ico"><i class="bi bi-search" aria-hidden="true"></i></span>
+              <h3 class="why-card__title">Discover with Ease</h3>
+              <p class="why-card__text">Find vehicles that match your preferences with a simple browsing experience.</p>
+              <span class="why-card__bar" aria-hidden="true"></span>
+            </article>
+            <article class="why-card" data-reveal>
+              <span class="why-card__num" aria-hidden="true">02</span>
+              <span class="why-card__ico"><i class="bi bi-sliders" aria-hidden="true"></i></span>
+              <h3 class="why-card__title">Compare Your Options</h3>
+              <p class="why-card__text">Explore vehicle details, prices, features and specifications before deciding.</p>
+              <span class="why-card__bar" aria-hidden="true"></span>
+            </article>
+            <article class="why-card" data-reveal>
+              <span class="why-card__num" aria-hidden="true">03</span>
+              <span class="why-card__ico"><i class="bi bi-people-fill" aria-hidden="true"></i></span>
+              <h3 class="why-card__title">Connect Directly</h3>
+              <p class="why-card__text">Bring buyers and sellers together through a convenient marketplace.</p>
+              <span class="why-card__bar" aria-hidden="true"></span>
+            </article>
+            <article class="why-card" data-reveal>
+              <span class="why-card__num" aria-hidden="true">04</span>
+              <span class="why-card__ico"><i class="bi bi-stars" aria-hidden="true"></i></span>
+              <h3 class="why-card__title">A Seamless Experience</h3>
+              <p class="why-card__text">Browse and discover vehicles through a modern, user-friendly platform.</p>
+              <span class="why-card__bar" aria-hidden="true"></span>
+            </article>
+          </div>
+          <!-- mobile swipe indicator -->
+          <div class="why__dots" id="whyDots" aria-hidden="true"><span class="is-active"></span><span></span><span></span><span></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =========================================================
+         EXPLORE CAR CATEGORIES
+         (id="models" kept so existing "View all" links still land here)
+         ========================================================= -->
+    <section id="models" class="section cats" aria-labelledby="catsTitle">
+      <div class="wrap">
+        <div class="cats__head" data-reveal>
+          <div>
+            <p class="section-kicker"><i class="bi bi-grid-1x2-fill" aria-hidden="true"></i> Browse by body type</p>
+            <h2 class="section-title" id="catsTitle">Explore car <span class="is-outline">categories</span></h2>
+          </div>
+          <p class="section-lead">Whatever you drive next, start with the shape that fits your life.</p>
+        </div>
+
+        <div class="cats__grid" data-reveal>
+          <!-- 01 · SUV -->
+          <a class="cat-card" href="#contact" aria-label="Explore SUVs, enquire with our concierge">
+            <span class="cat-card__top"><span class="cat-card__num">01</span><span class="cat-card__go"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span></span>
+            <span class="cat-card__ghost" aria-hidden="true">SUV</span>
+            <span class="cat-card__stage">
+              <span class="cat-card__floor" aria-hidden="true"></span>
+              <!-- swap: assets/categories/suv.png (transparent PNG, car facing left) -->
+              <img class="cat-card__img" style="--car-w: 78%" src="assets/categories/suv.png" alt="White full-size SUV, front three-quarter view" loading="lazy" decoding="async">
+            </span>
+            <span class="cat-card__info">
+              <span class="cat-card__name">SUV</span>
+              <span class="cat-card__text">Space and all-road confidence.</span>
+            </span>
+          </a>
+
+          <!-- 02 · SEDAN -->
+          <a class="cat-card" href="#contact" aria-label="Explore sedans, enquire with our concierge">
+            <span class="cat-card__top"><span class="cat-card__num">02</span><span class="cat-card__go"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span></span>
+            <span class="cat-card__ghost" aria-hidden="true">Sedan</span>
+            <span class="cat-card__stage">
+              <span class="cat-card__floor" aria-hidden="true"></span>
+              <!-- swap: assets/categories/sedan.png (transparent PNG, car facing left) -->
+              <img class="cat-card__img" src="assets/categories/sedan.png" alt="White sedan, front three-quarter view" loading="lazy" decoding="async">
+            </span>
+            <span class="cat-card__info">
+              <span class="cat-card__name">Sedan</span>
+              <span class="cat-card__text">Refined comfort for every journey.</span>
+            </span>
+          </a>
+
+          <!-- 03 · HATCH -->
+          <a class="cat-card" href="#contact" aria-label="Explore hatchbacks, enquire with our concierge">
+            <span class="cat-card__top"><span class="cat-card__num">03</span><span class="cat-card__go"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span></span>
+            <span class="cat-card__ghost" aria-hidden="true">Hatch</span>
+            <span class="cat-card__stage">
+              <span class="cat-card__floor" aria-hidden="true"></span>
+              <!-- swap: assets/categories/hatch.png (transparent PNG, car facing left) -->
+              <img class="cat-card__img" src="assets/categories/hatch.png" alt="Champagne hatchback, front three-quarter view" loading="lazy" decoding="async">
+            </span>
+            <span class="cat-card__info">
+              <span class="cat-card__name">Hatch</span>
+              <span class="cat-card__text">Compact, agile and city-smart.</span>
+            </span>
+          </a>
+
+          <!-- 04 · SPORTS -->
+          <a class="cat-card" href="#contact" aria-label="Explore sports cars, enquire with our concierge">
+            <span class="cat-card__top"><span class="cat-card__num">04</span><span class="cat-card__go"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span></span>
+            <span class="cat-card__ghost" aria-hidden="true">Sports</span>
+            <span class="cat-card__stage">
+              <span class="cat-card__floor" aria-hidden="true"></span>
+              <!-- swap: assets/categories/sports.png (transparent PNG, car facing left) -->
+              <img class="cat-card__img" src="assets/categories/sports.png" alt="Black sports car, front three-quarter view" loading="lazy" decoding="async">
+            </span>
+            <span class="cat-card__info">
+              <span class="cat-card__name">Sports</span>
+              <span class="cat-card__text">Pure performance, built to thrill.</span>
+            </span>
+          </a>
+        </div>
       </div>
     </section>
 

@@ -734,37 +734,6 @@
         aria-label="Show ${c.brand} ${c.model}" title="${c.brand} ${c.model}">${c.short}</button></li>`).join('');
   }
 
-  function renderLineup() {
-    const grid = $('#lineupGrid');
-    if (!grid) return;
-    grid.innerHTML = CARS.map((c, i) => `
-      <div class="col-sm-6 col-xl-3" data-reveal>
-        <article class="model-card" style="--c1:${c.colours[0].c1};--c2:${c.colours[0].c2}">
-          <div class="model-card__top"><span>${pad2(i + 1)}</span><span class="model-card__swatch" aria-hidden="true"></span></div>
-          <div class="model-card__img" data-word="${c.word}">
-            <img src="${c.image}" alt="${c.alt}" loading="lazy" decoding="async">
-          </div>
-          <h3><small>${c.brand}</small>${c.model}</h3>
-          <ul class="model-card__specs">
-            <li><strong>${c.hp}</strong>HP</li>
-            <li><strong>${c.accel.toFixed(1)}s</strong>0–100</li>
-            <li><strong>${c.top}</strong>km/h</li>
-          </ul>
-          <button type="button" class="btn-pill btn-glass" data-goto="${i}">
-            Preview <span class="btn-ico"><i class="bi bi-arrow-up-right" aria-hidden="true"></i></span>
-          </button>
-        </article>
-      </div>`).join('');
-
-    grid.addEventListener('click', (e) => {
-      const b = e.target.closest('[data-goto]');
-      if (!b) return;
-      const i = Number(b.dataset.goto);
-      scrollToTarget(el.hero);
-      setTimeout(() => { goTo(i); el.stage.focus({ preventScroll: true }); }, REDUCED ? 50 : 750);
-    });
-  }
-
   function populateModelSelect() {
     const sel = $('#cModel');
     if (!sel) return;
@@ -805,7 +774,6 @@
 
     $('#slideTotal').textContent = pad2(CARS.length);
     renderModelButtons();
-    renderLineup();
     populateModelSelect();
     applyCar(0);
 
@@ -1213,6 +1181,65 @@
   }
 
   /* =======================================================
+     10a. WHY CHOOSE US  (card spotlight + mobile swipe dots)
+     ======================================================= */
+  function initWhy() {
+    const cards = $$('.why-card');
+    if (!cards.length) return;
+
+    // journey rail: fills with light while the cards scroll into view,
+    // lighting each step (node + card) as the light reaches it
+    const fill = $('#whyRailFill');
+    const nodes = $$('.why__node');
+    const light = (p) => {
+      nodes.forEach((n, k) => {
+        const on = p >= k / nodes.length + 0.02;
+        n.classList.toggle('is-lit', on);
+        if (cards[k]) cards[k].classList.toggle('is-lit', on);
+      });
+    };
+    if (fill && nodes.length) {
+      if (hasST && !REDUCED) {
+        ScrollTrigger.create({
+          trigger: '.why__rail', start: 'top 85%', end: 'top 30%', scrub: 0.6,
+          onUpdate: (self) => { fill.style.transform = `scaleX(${self.progress})`; light(self.progress); },
+        });
+      } else {
+        fill.style.transform = 'scaleX(1)';
+        light(1);
+      }
+    }
+
+    // cursor-following spotlight (desktop)
+    if (FINE_POINTER) {
+      cards.forEach((card) => {
+        card.addEventListener('pointermove', (e) => {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${e.clientX - r.left}px`);
+          card.style.setProperty('--my', `${e.clientY - r.top}px`);
+        });
+      });
+    }
+
+    // mobile carousel: highlight the dot of the card in view
+    const track = $('#whyCards');
+    const dots = $$('#whyDots span');
+    if (!track || !dots.length) return;
+    let ticking = false;
+    track.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        ticking = false;
+        const step = cards[1] ? cards[1].offsetLeft - cards[0].offsetLeft : track.clientWidth;
+        const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+        const i = atEnd ? cards.length - 1 : Math.round(track.scrollLeft / step);
+        dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+      });
+    }, { passive: true });
+  }
+
+  /* =======================================================
      10b. SMOOTH SCROLL  (Lenis, driven by the GSAP ticker)
      -------------------------------------------------------
      • inertial, eased wheel scrolling for the whole page
@@ -1538,6 +1565,7 @@
     initSmoke();
     initCountdown();
     initForms();
+    initWhy();
     initCursor();
     initMagnetic();
     initScroll();
